@@ -2,11 +2,7 @@
    imanipour.nl · v3 · "go crazy edition"
    Vite · Three.js · GSAP (ScrollTrigger, SplitText, ScrambleText) · Lenis
    ============================================================ */
-import "./styles/main.css";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+import gsap, { ScrollTrigger, SplitText, ScrambleTextPlugin } from "gsap";
 import Lenis from "lenis";
 
 import { SKILLS, ICONS, TAGS, ROLES, EMAIL, LINKEDIN } from "./data.js";
@@ -27,6 +23,7 @@ import { ctf, initCtfForm, reveal } from "./modules/ctf.js";
 import { downloadCV } from "./modules/cv.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
+window.__aiBooted = true;
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDesktop = () => matchMedia("(min-width: 900px)").matches;
@@ -476,7 +473,7 @@ runBoot({ reduced }).then(() => {
   lenis && lenis.start();
   if (!reduced) heroIntro();
   ScrollTrigger.refresh();
-  if (!ctf.count) setTimeout(() => toast("Tip: druk op ` voor de terminal of ⌘K voor alles. Er zijn 7 flags verstopt.", { icon: "⚑", ms: 6000 }), 2600);
+  if (!ctf.count) setTimeout(() => toast(matchMedia("(pointer: coarse)").matches ? "Tip: de terminal zit in het menu. Er zijn 7 flags verstopt." : "Tip: druk op ` voor de terminal of ⌘K voor alles. Er zijn 7 flags verstopt.", { icon: "⚑", ms: 6000 }), 2600);
 });
 
 // lettertypes geladen → afmetingen kloppen pas echt

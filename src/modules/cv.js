@@ -1,8 +1,23 @@
 /* CV als vector-PDF, client-side gegenereerd. jsPDF wordt pas geladen bij de klik. */
 import { SKILLS, EMAIL } from "../data.js";
 
+let jsPdfPromise = null;
+function loadJsPDF() {
+  if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if (!jsPdfPromise) {
+    jsPdfPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = new URL("../../vendor/jspdf.umd.min.js", import.meta.url).href;
+      s.onload = () => resolve(window.jspdf.jsPDF);
+      s.onerror = () => { jsPdfPromise = null; reject(new Error("jsPDF kon niet geladen worden")); };
+      document.head.appendChild(s);
+    });
+  }
+  return jsPdfPromise;
+}
+
 export async function downloadCV() {
-  const { jsPDF } = await import("jspdf");
+  const jsPDF = await loadJsPDF();
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
