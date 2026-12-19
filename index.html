@@ -1,421 +1,490 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-theme="blue">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Aryan Imanipour · Infrastructure &amp; Security Management</title>
-  <meta name="description" content="Portfolio van Aryan Imanipour. HBO-ICT'er, Infrastructure &amp; Security Management. Gedreven in het veilig en kostenefficiënt inrichten van complexe infrastructuur." />
+  <title>Aryan Imanipour · Infrastructure &amp; Security</title>
+  <meta name="description" content="Aryan Imanipour: Cyber Security, infrastructuur en kostenoptimalisatie. Security is één grote puzzel, en die los ik graag op." />
   <meta name="author" content="Aryan Imanipour" />
-  <meta name="theme-color" content="#050608" />
-
-  <!-- Open Graph / social -->
+  <meta name="theme-color" content="#030406" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Aryan Imanipour · Infrastructure &amp; Security Management" />
+  <meta property="og:title" content="Aryan Imanipour · Infrastructure &amp; Security" />
   <meta property="og:description" content="Security is één grote puzzel. En die los ik graag op." />
   <meta property="og:url" content="https://imanipour.nl" />
   <meta property="og:locale" content="nl_NL" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet" />
 </head>
-<body>
-  <!-- Film-grain noise overlay -->
+<body class="is-booting">
+
+  <!--
+    ┌──────────────────────────────────────────────────────────┐
+    │  Hé, jij leest broncode. Dat waardeer ik.                 │
+    │  Hier is je beloning:  FLAG{v13w_s0urc3_n1nj4}            │
+    │  Dien 'm in via de terminal:  submit FLAG{...}            │
+    │  (open de terminal met de ` toets of Ctrl+K)              │
+    └──────────────────────────────────────────────────────────┘
+  -->
+
+  <!-- ======================= BOOT ======================= -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__scan"></div>
+    <div class="boot__log" id="bootLog"></div>
+    <div class="boot__bottom">
+      <div class="boot__bar"><span id="bootBar"></span></div>
+      <div class="boot__pct" id="bootPct">000%</div>
+    </div>
+    <div class="boot__gate" id="bootGate">
+      <p class="boot__granted" data-text="ACCESS GRANTED">ACCESS GRANTED</p>
+      <div class="boot__choices">
+        <button class="boot__btn boot__btn--primary" id="enterSound">
+          <span>Enter met geluid</span><kbd>↵</kbd>
+        </button>
+        <button class="boot__btn" id="enterSilent">
+          <span>Stil binnenkomen</span><kbd>esc</kbd>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= FX LAYERS ======================= -->
+  <canvas class="webgl" id="webgl" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
   <div class="noise" aria-hidden="true"></div>
-
-  <!-- Custom cursor (desktop / fine pointer only) -->
-  <div class="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" aria-hidden="true"></div>
-
-  <!-- Scroll progress bar -->
-  <div class="scroll-progress" aria-hidden="true"></div>
+  <canvas class="matrix" id="matrix" aria-hidden="true"></canvas>
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
 
   <a class="skip-link" href="#about">Naar inhoud</a>
 
-  <!-- ===================== NAV ===================== -->
+  <!-- ======================= HUD / NAV ======================= -->
   <header class="nav" id="nav">
-    <div class="nav__inner">
-      <a href="#top" class="nav__brand" aria-label="Aryan Imanipour, naar boven">
-        <span class="nav__brand-mark">AI</span>
-        <span class="nav__brand-text">Imanipour</span>
-      </a>
+    <a href="#top" class="nav__brand" id="brand" aria-label="Aryan Imanipour, naar boven">
+      <span class="nav__mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 5 7.5v7.2c0 6.5 4.7 10.4 11 14.3 6.3-3.9 11-7.8 11-14.3V7.5L16 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <b>AI</b>
+      </span>
+      <span class="nav__name">Imanipour<em>/sec</em></span>
+    </a>
 
-      <nav class="nav__links" aria-label="Hoofdnavigatie">
-        <a href="#about" data-nav>Over mij</a>
-        <a href="#work" data-nav>Projecten</a>
-        <a href="#skills" data-nav>Skills</a>
-        <a href="#education" data-nav>Opleiding</a>
-        <a href="#contact" data-nav class="nav__cta">Contact</a>
-      </nav>
+    <nav class="nav__links" aria-label="Hoofdnavigatie">
+      <a href="#about" data-nav><i>01</i>Over</a>
+      <a href="#work" data-nav><i>02</i>Projecten</a>
+      <a href="#skills" data-nav><i>03</i>Arsenaal</a>
+      <a href="#journey" data-nav><i>04</i>Journey</a>
+      <a href="#play" data-nav><i>05</i>Play</a>
+      <a href="#contact" data-nav><i>08</i>Contact</a>
+    </nav>
 
-      <button class="nav__toggle" id="navToggle" aria-label="Menu openen" aria-expanded="false" aria-controls="mobileMenu">
-        <span></span><span></span><span></span>
+    <div class="nav__tools">
+      <button class="tool" id="flagHud" aria-label="CTF flags" data-cursor="CTF">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4m0 0h13l-2 4 2 4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span id="flagCount">0/7</span>
       </button>
-    </div>
-
-    <!-- Mobile menu -->
-    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-      <a href="#about" data-nav-mobile>Over mij</a>
-      <a href="#work" data-nav-mobile>Projecten</a>
-      <a href="#skills" data-nav-mobile>Skills</a>
-      <a href="#education" data-nav-mobile>Opleiding</a>
-      <a href="#contact" data-nav-mobile>Contact</a>
+      <button class="tool" id="soundBtn" aria-label="Geluid aan/uit" aria-pressed="false" data-cursor="Sound">
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button class="tool" id="themeBtn" aria-label="Wissel thema" data-cursor="Theme">
+        <span class="theme-swatch"></span>
+      </button>
+      <button class="tool tool--k" id="paletteBtn" aria-label="Command palette openen" data-cursor="⌘K">
+        <kbd>⌘</kbd><kbd>K</kbd>
+      </button>
+      <button class="nav__burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
     </div>
   </header>
 
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a href="#about"><i>01</i>Over</a>
+    <a href="#work"><i>02</i>Projecten</a>
+    <a href="#skills"><i>03</i>Arsenaal</a>
+    <a href="#journey"><i>04</i>Journey</a>
+    <a href="#play"><i>05</i>Play</a>
+    <a href="#privacy"><i>06</i>Privacy</a>
+    <a href="#ctf"><i>07</i>CTF</a>
+    <a href="#contact"><i>08</i>Contact</a>
+    <button class="mobile-menu__term" data-open-terminal>&gt;_ open terminal</button>
+  </div>
+
+  <div class="hud" aria-hidden="true">
+    <div class="hud__c hud__c--bl"><span id="hudXY">X 0000 · Y 0000</span><span id="hudFps">-- FPS</span></div>
+    <div class="hud__c hud__c--br"><span id="hudSection">[00] BOOT</span><span id="hudPct">000%</span></div>
+  </div>
+
   <main id="top">
-    <!-- ===================== HERO ===================== -->
-    <section class="hero" aria-label="Introductie">
-      <div class="hero__bg" aria-hidden="true">
-        <div class="hero__grid"></div>
-        <div class="hero__glow hero__glow--1"></div>
-        <div class="hero__glow hero__glow--2"></div>
+    <!-- ======================= HERO ======================= -->
+    <section class="hero" data-scene="globe" data-label="[00] INIT" aria-label="Introductie">
+      <div class="hero__meta">
+        <span class="chip"><span class="dot"></span>Online · Trainee Cyber Security</span>
+        <span class="hero__coords" id="heroCoords">52.0907° N · 5.1214° E</span>
       </div>
 
-      <div class="hero__content">
-        <p class="hero__eyebrow reveal">
-          <span class="dot"></span>Infrastructure &amp; Security Management
+      <h1 class="hero__name" aria-label="Aryan Imanipour">
+        <span class="hero__line"><span class="hero__word" data-split>ARYAN</span></span>
+        <span class="hero__line"><span class="hero__word hero__word--outline" data-split>IMANIPOUR</span></span>
+      </h1>
+
+      <div class="hero__bottom">
+        <p class="hero__role">
+          <span class="mono">&gt; focus:</span>
+          <span class="hero__rotator" id="roleRotator">Infrastructure</span><span class="caret">_</span>
         </p>
-
-        <h1 class="hero__name" aria-label="Aryan Imanipour">
-          <span class="scramble" data-text="ARYAN">ARYAN</span>
-          <span class="scramble outline" data-text="IMANIPOUR">IMANIPOUR</span>
-        </h1>
-
-        <p class="hero__tagline reveal">
-          “Security is één grote puzzel. En die los ik graag op.”
-        </p>
-
-        <p class="hero__intro reveal">
-          21-jarige, gedreven IT'er met focus op infrastructuur, security en
-          kostenoptimalisatie. Bewezen in het veilig en efficiënt inrichten van
-          complexe infrastructuur via strategisch advies en procesverbetering.
-        </p>
-
-        <div class="hero__actions reveal">
-          <button class="btn btn--primary" id="downloadCv" data-magnetic>
+        <p class="hero__tagline">“Security is één grote puzzel.<br />En die los ik graag op.”</p>
+        <div class="hero__actions">
+          <button class="btn btn--primary" id="downloadCv" data-magnetic data-cursor="PDF">
+            <span class="btn__fill"></span>
             <span class="btn__label">Download CV</span>
-            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <a class="btn btn--ghost" href="#work" data-magnetic>
-            <span class="btn__label">Bekijk projecten</span>
-            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
+          <button class="btn btn--ghost" data-open-terminal data-magnetic data-cursor="Hack">
+            <span class="btn__fill"></span>
+            <span class="btn__label">&gt;_ Open terminal</span>
+          </button>
         </div>
       </div>
 
       <a class="hero__scroll" href="#about" aria-label="Scroll naar beneden">
-        <span class="hero__scroll-line"></span>
+        <span>scroll</span><i></i>
       </a>
     </section>
 
-    <!-- ===================== ABOUT ===================== -->
-    <section class="section about" id="about" aria-labelledby="about-title">
-      <div class="section__head reveal">
-        <span class="section__index">01</span>
-        <h2 class="section__title" id="about-title">
-          Over <span class="outline">mij</span>
-        </h2>
-        <span class="section__rule"></span>
+    <!-- ======================= MARQUEE ======================= -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track" id="marquee">
+        <span>Infrastructure</span><b>✦</b><span class="o">Security</span><b>✦</b><span>Zero Trust</span><b>✦</b><span class="o">Cloud</span><b>✦</b><span>SIEM / SOC</span><b>✦</b><span class="o">Risk</span><b>✦</b>
       </div>
+    </div>
+
+    <!-- ======================= ABOUT ======================= -->
+    <section class="section about" id="about" data-scene="shield" data-label="[01] OVER MIJ" aria-labelledby="about-title">
+      <header class="shead">
+        <span class="shead__idx">01</span>
+        <h2 class="shead__title" id="about-title" data-split-title>Over <em>mij</em></h2>
+        <span class="shead__meta">/whoami</span>
+      </header>
+
+      <p class="about__statement" data-words>
+        Ik combineer technische diepgang met een strategische, zakelijke blik op
+        veiligheid. Geen security om de security, maar oplossingen die
+        <mark>aantoonbaar risico verlagen</mark> én <mark>kosten besparen</mark>.
+      </p>
 
       <div class="about__grid">
-        <div class="about__text reveal">
-          <p class="about__lead">
-            Ik combineer technische diepgang met een strategische, zakelijke blik op
-            veiligheid. Geen security om de security, maar oplossingen die
-            <em>aantoonbaar</em> risico verlagen én kosten besparen.
-          </p>
+        <div class="about__col">
           <p class="about__body">
-            Op dit moment rond ik mijn HBO-ICT-opleiding
-            <strong>Infrastructure &amp; Security Management</strong> af aan de HAN.
-            De rode draad in mijn werk is de overlap tussen techniek en business:
-            complexe infrastructuur veilig en efficiënt inrichten, processen
-            verbeteren en management adviseren met heldere, onderbouwde keuzes.
+            HBO-ICT, <strong>Infrastructure &amp; Security Management</strong>. Inmiddels aan
+            de slag als <strong>trainee Cyber Security</strong>. De rode draad: de overlap
+            tussen techniek en business. Complexe infrastructuur veilig en efficiënt
+            inrichten, processen verbeteren en management adviseren met heldere,
+            onderbouwde keuzes.
           </p>
 
-          <ul class="about__stats">
-            <li>
-              <span class="about__stat-num">21</span>
-              <span class="about__stat-label">jaar</span>
-            </li>
-            <li>
-              <span class="about__stat-num">17×</span>
-              <span class="about__stat-label">kostenbesparing gerealiseerd</span>
-            </li>
-            <li>
-              <span class="about__stat-num">∞</span>
-              <span class="about__stat-label">nieuwsgierigheid</span>
-            </li>
+          <ul class="stats">
+            <li><b data-count="17" data-suffix="×">0</b><span>kosten&shy;besparing gerealiseerd</span></li>
+            <li><b data-count="100" data-suffix="%">0</b><span>compliance behouden</span></li>
+            <li><b data-count="12" data-suffix="">0</b><span>disciplines in het arsenaal</span></li>
+            <li><b class="inf">∞</b><span>nieuws&shy;gierigheid</span></li>
           </ul>
         </div>
 
-        <!-- Terminal card -->
-        <div class="terminal reveal" aria-hidden="true">
-          <div class="terminal__bar">
-            <span class="terminal__dot"></span>
-            <span class="terminal__dot"></span>
-            <span class="terminal__dot"></span>
-            <span class="terminal__title">aryan@han:~</span>
+        <div class="term-card" data-cursor="Type">
+          <div class="term-card__bar">
+            <i></i><i></i><i></i>
+            <span>aryan@sec: ~</span>
+            <button class="term-card__max" data-open-terminal aria-label="Terminal fullscreen">⤢</button>
           </div>
-          <div class="terminal__body" id="terminalBody">
-            <p><span class="t-prompt">$</span> whoami</p>
-            <p class="t-out">aryan_imanipour</p>
-            <p><span class="t-prompt">$</span> cat ./focus.txt</p>
-            <p class="t-out">infrastructuur · security · kostenoptimalisatie</p>
-            <p><span class="t-prompt">$</span> status --current</p>
-            <p class="t-out"><span class="t-ok">[OK]</span> afstuderen: Infrastructure &amp; Security Management</p>
-            <p><span class="t-prompt">$</span> <span class="t-cursor">▋</span></p>
-          </div>
+          <div class="term" id="inlineTerminal"></div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== PROJECTS ===================== -->
-    <section class="section projects" id="work" aria-labelledby="work-title">
-      <div class="section__head reveal">
-        <span class="section__index">02</span>
-        <h2 class="section__title" id="work-title">
-          Uitgelichte <span class="outline">projecten</span>
-        </h2>
-        <span class="section__rule"></span>
-      </div>
+    <!-- ======================= PROJECTS ======================= -->
+    <section class="section work" id="work" data-scene="network" data-label="[02] PROJECTEN" aria-labelledby="work-title">
+      <header class="shead">
+        <span class="shead__idx">02</span>
+        <h2 class="shead__title" id="work-title" data-split-title>Uitgelichte <em>projecten</em></h2>
+        <span class="shead__meta">/cases</span>
+      </header>
 
-      <div class="projects__list">
-        <!-- Project 1 -->
-        <article class="project reveal" data-tilt>
-          <div class="project__glow" aria-hidden="true"></div>
-          <div class="project__head">
-            <span class="project__num">P-01</span>
-            <div class="project__tags">
-              <span class="tag">Security Advies</span>
-              <span class="tag">Back-up</span>
-              <span class="tag">Risico-analyse</span>
-              <span class="tag">Belastingdienst</span>
+      <div class="work__pin" id="workPin">
+        <div class="work__track" id="workTrack">
+
+          <!-- P-01 -->
+          <article class="case" data-tilt>
+            <div class="case__glow" aria-hidden="true"></div>
+            <div class="case__top">
+              <span class="case__num">P-01</span>
+              <span class="case__type">Security advies</span>
             </div>
-          </div>
-
-          <h3 class="project__title">Adviesrapport Back-up Security</h3>
-          <p class="project__desc">
-            Strategisch én technisch adviesrapport voor de Belastingdienst, gericht
-            op het voorkomen van <strong>ongeautoriseerde toegang tot back-updata</strong>.
-            Opgesteld vanuit een concrete vraag uit de organisatie en uitgewerkt tot een
-            besluitvormingsklaar eindproduct.
-          </p>
-
-          <ul class="project__points">
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Diepgaande analyse met zowel technische als procesmatige oplossingen
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Meerdere uitgewerkte scenario's, elk met een eigen impact-analyse
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Vertaling van techniek naar onderbouwd advies voor management
-            </li>
-          </ul>
-        </article>
-
-        <!-- Project 2 -->
-        <article class="project reveal" data-tilt>
-          <div class="project__glow" aria-hidden="true"></div>
-          <div class="project__head">
-            <span class="project__num">P-02</span>
-            <div class="project__tags">
-              <span class="tag">Log Routing</span>
-              <span class="tag">SIEM / SOC</span>
-              <span class="tag">Object Storage</span>
-              <span class="tag">Compliance</span>
-            </div>
-          </div>
-
-          <h3 class="project__title">Enterprise Log Routing &amp; Kostenoptimalisatie</h3>
-          <p class="project__desc">
-            Herontwerp van de log-infrastructuur om kosten te minimaliseren én compliance
-            te waarborgen, zonder concessies aan de security-dekking.
-          </p>
-
-          <div class="project__ps">
-            <div class="ps">
-              <span class="ps__label ps__label--problem">Probleem</span>
-              <p>Eén duur platform deed zowel opslag als analyse van alle logdata. Zo duur
-              dat niet alles werd gelogd: een compliance- én security-risico.</p>
-            </div>
-            <div class="ps">
-              <span class="ps__label ps__label--solution">Oplossing</span>
-              <p>Een routeringslaag tussen bron en analyseplatform die de logstroom splitst:
-              álles naar goedkope objectopslag (archief), alleen beveiligingsincidenten door
-              naar het analyseplatform, waar het SOC ze oppakt.</p>
-            </div>
-          </div>
-
-          <!-- Flow diagram -->
-          <div class="flow" aria-label="Logstroom: bron naar log router, daarna gesplitst naar object-opslag (archief) en SIEM/SOC (incidenten)">
-            <div class="flow__step">
-              <span class="flow__node">Bron</span>
-              <span class="flow__cap">alle logdata</span>
-            </div>
-            <span class="flow__arrow" aria-hidden="true"></span>
-            <div class="flow__step">
-              <span class="flow__node flow__node--accent">Log Router</span>
-              <span class="flow__cap">splitst de stroom</span>
-            </div>
-            <span class="flow__arrow" aria-hidden="true"></span>
-            <div class="flow__branches">
-              <div class="flow__step">
-                <span class="flow__node">Object Storage</span>
-                <span class="flow__cap">archief · álle logs · goedkoop</span>
+            <h3 class="case__title">Adviesrapport<br /><em>Back-up Security</em></h3>
+            <p class="case__desc">
+              Strategisch én technisch adviesrapport voor de Belastingdienst, gericht op het
+              voorkomen van <strong>ongeautoriseerde toegang tot back-updata</strong>. Vanuit een
+              concrete vraag uit de organisatie uitgewerkt tot een besluitvormingsklaar eindproduct.
+            </p>
+            <ul class="case__points">
+              <li>Diepgaande analyse met technische én procesmatige oplossingen</li>
+              <li>Meerdere scenario's, elk met eigen impact-analyse</li>
+              <li>Techniek vertaald naar onderbouwd advies voor management</li>
+            </ul>
+            <div class="case__vault" aria-hidden="true">
+              <div class="vault">
+                <div class="vault__ring"></div>
+                <div class="vault__ring vault__ring--2"></div>
+                <div class="vault__core">
+                  <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                </div>
               </div>
-              <div class="flow__step">
-                <span class="flow__node flow__node--alert">SIEM → SOC</span>
-                <span class="flow__cap">alleen security-incidenten</span>
+              <div class="vault__log mono" id="vaultLog"></div>
+            </div>
+            <div class="case__tags"><span>Security Advies</span><span>Back-up</span><span>Risico-analyse</span><span>Scenario's</span></div>
+          </article>
+
+          <!-- P-02 -->
+          <article class="case case--wide">
+            <div class="case__glow" aria-hidden="true"></div>
+            <div class="case__top">
+              <span class="case__num">P-02</span>
+              <span class="case__type">Architectuur · Kosten</span>
+            </div>
+            <h3 class="case__title">Enterprise Log Routing &amp;<br /><em>Kostenoptimalisatie</em></h3>
+
+            <div class="case__ps">
+              <div><span class="lbl lbl--bad">Probleem</span>
+                <p>Eén duur platform deed zowel opslag als analyse van álle logdata. Zo duur dat niet alles werd gelogd: een compliance- én security-risico.</p></div>
+              <div><span class="lbl lbl--good">Oplossing</span>
+                <p>Een routeringslaag die de stroom splitst: álles naar goedkope objectopslag, alleen security-incidenten door naar het SIEM, waar het SOC ze oppakt.</p></div>
+            </div>
+
+            <!-- Live simulatie -->
+            <div class="sim" id="sim">
+              <div class="sim__head">
+                <span class="mono">live_simulatie.exe</span>
+                <div class="sim__toggle" role="group" aria-label="Kies architectuur">
+                  <button data-mode="old">Oud model</button>
+                  <button data-mode="new" class="is-active">Met log router</button>
+                </div>
+              </div>
+              <canvas class="sim__canvas" id="simCanvas" aria-label="Animatie van logdata die door een router wordt gesplitst naar opslag en SIEM"></canvas>
+              <div class="sim__stats">
+                <div><span>Events</span><b id="simEvents">0</b></div>
+                <div><span>Kosten / uur</span><b id="simCost">€ 0</b></div>
+                <div><span>Niet gelogd</span><b id="simDropped">0</b></div>
+                <div><span>Incidenten → SOC</span><b id="simIncidents">0</b></div>
               </div>
             </div>
-          </div>
 
-          <ul class="project__metrics">
-            <li>
-              <span class="metric__num">17×</span>
-              <span class="metric__label">goedkoper</span>
-            </li>
-            <li>
-              <span class="metric__num">100%</span>
-              <span class="metric__label">compliant</span>
-            </li>
-            <li>
-              <span class="metric__num">↑</span>
-              <span class="metric__label">scherpere alerting</span>
-            </li>
-          </ul>
+            <ul class="case__metrics">
+              <li><b>17×</b><span>goedkoper</span></li>
+              <li><b>100%</b><span>compliant</span></li>
+              <li><b>↑</b><span>scherpere alerting</span></li>
+            </ul>
+          </article>
+
+          <!-- Outro panel -->
+          <article class="case case--outro">
+            <p class="mono">// next.project</p>
+            <h3>Jouw<br /><em>puzzel?</em></h3>
+            <a href="#contact" class="btn btn--primary" data-magnetic data-cursor="Talk"><span class="btn__fill"></span><span class="btn__label">Let's talk</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SKILLS ======================= -->
+    <section class="section skills" id="skills" data-scene="cube" data-label="[03] ARSENAAL" aria-labelledby="skills-title">
+      <header class="shead">
+        <span class="shead__idx">03</span>
+        <h2 class="shead__title" id="skills-title" data-split-title>Technologisch <em>arsenaal</em></h2>
+        <span class="shead__meta">/stack</span>
+      </header>
+
+      <div class="skills__layout">
+        <div class="sphere" id="tagSphere" data-cursor="Drag" aria-hidden="true"></div>
+        <div class="skills__list" id="skillsList"></div>
+      </div>
+    </section>
+
+    <!-- ======================= JOURNEY ======================= -->
+    <section class="section journey" id="journey" data-scene="helix" data-label="[04] JOURNEY" aria-labelledby="journey-title">
+      <header class="shead">
+        <span class="shead__idx">04</span>
+        <h2 class="shead__title" id="journey-title" data-split-title>The <em>journey</em></h2>
+        <span class="shead__meta">/git log</span>
+      </header>
+
+      <div class="timeline">
+        <div class="timeline__line"><span id="timelineFill"></span></div>
+
+        <article class="tl">
+          <span class="tl__node"></span>
+          <span class="tl__hash mono">commit a1f3c9e</span>
+          <h3>HBO-ICT · Infrastructure &amp; Security Management</h3>
+          <p class="tl__where">Hogeschool van Arnhem en Nijmegen</p>
+          <p>Brede ICT-opleiding met focus op het ontwerpen, beveiligen en beheren van complexe infrastructuren.</p>
+          <div class="tl__grid">
+            <div><h4>Cloud, DevOps &amp; Security</h4><p>Veilige cloud-omgevingen (IaaS/PaaS/SaaS), geautomatiseerd met Python. Docker en Kubernetes op Linux.</p></div>
+            <div><h4>Enterprise Infra &amp; Netwerken</h4><p>Robuuste, redundante netwerken waarin het falen van één component niet tot uitval leidt.</p></div>
+            <div><h4>Technical Research &amp; Auditing</h4><p>Pentesten, security audits, kwetsbaarheden prioriteren en adviseren via formele rapportages.</p></div>
+            <div><h4>Security by Design &amp; SecDevOps</h4><p>Ontwikkel, Beheer en Security samen. Baselines, IT-strategie en risicobeheer.</p></div>
+          </div>
+        </article>
+
+        <article class="tl">
+          <span class="tl__node"></span>
+          <span class="tl__hash mono">commit 7c02bd4</span>
+          <h3>Praktijk: advies &amp; architectuur</h3>
+          <p class="tl__where">Projecten bij grote organisaties</p>
+          <p>Adviesrapport back-up security en een log-architectuur die 17× goedkoper werd zonder in te leveren op security of compliance.</p>
+        </article>
+
+        <article class="tl tl--now">
+          <span class="tl__node"></span>
+          <span class="tl__hash mono">HEAD → main</span>
+          <h3>Trainee Cyber Security</h3>
+          <p class="tl__where">Kadaster · sinds oktober 2026</p>
+          <p>Nu aan de slag in het cyber security traineeship. Leren, bouwen, beveiligen.</p>
+        </article>
+
+        <article class="tl tl--future">
+          <span class="tl__node"></span>
+          <span class="tl__hash mono">branch: future</span>
+          <h3>Wordt vervolgd…</h3>
+          <p>Specialiseren, certificeren en nog meer puzzels oplossen.</p>
         </article>
       </div>
     </section>
 
-    <!-- ===================== SKILLS ===================== -->
-    <section class="section skills" id="skills" aria-labelledby="skills-title">
-      <div class="section__head reveal">
-        <span class="section__index">03</span>
-        <h2 class="section__title" id="skills-title">
-          Technologisch <span class="outline">arsenaal</span>
-        </h2>
-        <span class="section__rule"></span>
-      </div>
+    <!-- ======================= GAME ======================= -->
+    <section class="section play" id="play" data-scene="lock" data-label="[05] PLAY" aria-labelledby="play-title">
+      <header class="shead">
+        <span class="shead__idx">05</span>
+        <h2 class="shead__title" id="play-title" data-split-title>Speel <em>firewall</em></h2>
+        <span class="shead__meta">/game</span>
+      </header>
 
-      <div class="skills__grid" id="skillsGrid">
-        <!-- Cards injected by script.js -->
+      <div class="game" id="game" data-cursor="Block">
+        <canvas id="gameCanvas" aria-label="Firewall: een spel waarin je kwaadaardige pakketten blokkeert"></canvas>
+        <div class="game__hud">
+          <span>SCORE <b id="gScore">0</b></span>
+          <span>COMBO <b id="gCombo">x1</b></span>
+          <span>LEVEL <b id="gLevel">1</b></span>
+          <span>INTEGRITY <b id="gLives">♥♥♥</b></span>
+          <span>BEST <b id="gBest">0</b></span>
+        </div>
+        <div class="game__overlay" id="gameOverlay">
+          <h3 id="gTitle">FIREWALL</h3>
+          <div class="game__legend">
+            <span><i class="lg lg--red"></i>Malware: klik = blokkeren</span>
+            <span><i class="lg lg--purple"></i>Ransomware: 3 klikken</span>
+            <span><i class="lg lg--green"></i>Legit verkeer: laat gaan!</span>
+            <span><i class="lg lg--gold"></i>Patch: +1 integrity</span>
+          </div>
+          <p id="gMsg">Bescherm de server. Haal 1000 punten voor een flag.</p>
+          <button class="btn btn--primary" id="gStart"><span class="btn__fill"></span><span class="btn__label">Start</span></button>
+        </div>
       </div>
     </section>
 
-    <!-- ===================== EDUCATION ===================== -->
-    <section class="section education" id="education" aria-labelledby="edu-title">
-      <div class="section__head reveal">
-        <span class="section__index">04</span>
-        <h2 class="section__title" id="edu-title">
-          Opleiding
-        </h2>
-        <span class="section__rule"></span>
+    <!-- ======================= PRIVACY / FINGERPRINT ======================= -->
+    <section class="section privacy" id="privacy" data-scene="globe" data-label="[06] PRIVACY" aria-labelledby="privacy-title">
+      <header class="shead">
+        <span class="shead__idx">06</span>
+        <h2 class="shead__title" id="privacy-title" data-split-title>Wat ik al van <em>jou</em> weet</h2>
+        <span class="shead__meta">/recon</span>
+      </header>
+      <p class="privacy__lead">
+        Zonder cookies, zonder login. Dit is wat élke website in een paar milliseconden over je browser
+        kan uitlezen. <strong>Niets hiervan verlaat je apparaat</strong>: het wordt alleen hier lokaal getoond.
+      </p>
+      <div class="fp" id="fingerprint"></div>
+      <div class="fp__hash">
+        <span class="mono">jouw fingerprint-hash</span>
+        <b class="mono" id="fpHash">…</b>
+        <p>Combinaties als deze zijn vaak uniek genoeg om je over sites heen te herkennen. Daarom: privacy-vriendelijke browser, tracking-protectie aan.</p>
       </div>
-
-      <article class="edu reveal">
-        <div class="edu__head">
-          <div>
-            <h3 class="edu__degree">HBO-ICT, Infrastructure &amp; Security Management</h3>
-            <p class="edu__inst">Hogeschool van Arnhem en Nijmegen (HAN)</p>
-          </div>
-          <span class="edu__period">
-            <span class="dot dot--amber"></span>Bezig met afstuderen
-          </span>
-        </div>
-
-        <p class="edu__desc">
-          Brede ICT-opleiding met focus op het ontwerpen, beveiligen en beheren van
-          complexe infrastructuren. De rode draad: de overlap tussen techniek en
-          business/security.
-        </p>
-
-        <div class="edu__courses">
-          <div class="course">
-            <h4>Cloud, DevOps &amp; Security</h4>
-            <p>Veilige cloud-omgevingen (IaaS/PaaS/SaaS), geautomatiseerd met Python.
-            Praktijkervaring met Docker en Kubernetes op Linux.</p>
-          </div>
-          <div class="course">
-            <h4>Enterprise Infrastructuur &amp; Netwerken</h4>
-            <p>Ontwerpen en beveiligen van robuuste, redundante netwerken waarbij het
-            falen van één component niet leidt tot uitval (High Availability).</p>
-          </div>
-          <div class="course">
-            <h4>Technical Research &amp; Auditing</h4>
-            <p>Penetratietesten en security audits, kwetsbaarheden prioriteren (Risk
-            Management) en adviseren aan management via formele rapportages.</p>
-          </div>
-          <div class="course">
-            <h4>Security by Design &amp; SecDevOps</h4>
-            <p>Samenwerking tussen Ontwikkel, Beheer en Security. IT-strategie bepalen,
-            baselines uitschrijven en risicobeheer op basis van bedrijfsprocessen.</p>
-          </div>
-        </div>
-      </article>
     </section>
 
-    <!-- ===================== CONTACT ===================== -->
-    <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <div class="contact__bg" aria-hidden="true"></div>
+    <!-- ======================= CTF ======================= -->
+    <section class="section ctf" id="ctf" data-scene="cube" data-label="[07] CTF" aria-labelledby="ctf-title">
+      <header class="shead">
+        <span class="shead__idx">07</span>
+        <h2 class="shead__title" id="ctf-title" data-split-title>Capture the <em>flag</em></h2>
+        <span class="shead__meta">/ctf</span>
+      </header>
+      <p class="ctf__lead">Op deze site zijn <b>7 flags</b> verstopt. Formaat: <code>FLAG{...}</code>. Vind ze allemaal.</p>
+      <div class="ctf__board" id="ctfBoard"></div>
+      <form class="ctf__form" id="ctfForm" autocomplete="off">
+        <label for="ctfInput" class="mono">&gt; submit</label>
+        <input id="ctfInput" spellcheck="false" placeholder="FLAG{...}" />
+        <button class="btn btn--primary" type="submit"><span class="btn__fill"></span><span class="btn__label">Indienen</span></button>
+      </form>
+      <p class="ctf__score mono">SCORE <b id="ctfScore">0</b> / 1300</p>
+    </section>
 
+    <!-- ======================= CONTACT ======================= -->
+    <section class="section contact" id="contact" data-scene="lock" data-label="[08] CONTACT" aria-labelledby="contact-title">
       <div class="contact__inner">
-        <p class="contact__status reveal">
-          <span class="dot dot--amber"></span>Trainee Cyber Security @ Kadaster · vanaf okt 2026
-        </p>
-
-        <h2 class="contact__title reveal" id="contact-title">
-          Secure <span class="outline">channel</span>
+        <span class="chip"><span class="dot"></span>Trainee Cyber Security · open voor een goed gesprek</span>
+        <h2 class="contact__title" id="contact-title">
+          <span data-split>SECURE</span>
+          <span class="o" data-split>CHANNEL</span>
         </h2>
 
-        <p class="contact__lead reveal">
-          Vanaf oktober 2026 start ik als trainee Cyber Security bij het Kadaster.
-          Tot die tijd ben ik bereikbaar voor een goed gesprek over infrastructuur en security.
-        </p>
+        <form class="crypt" id="cryptForm" autocomplete="off">
+          <div class="crypt__head mono">
+            <span>AES-256-GCM</span><span id="cryptState">● plaintext</span>
+          </div>
+          <textarea id="cryptMsg" rows="4" placeholder="Typ je bericht… ik versleutel het eerst even, gewoon omdat het kan." maxlength="1200"></textarea>
+          <pre class="crypt__out mono" id="cryptOut" aria-live="polite"></pre>
+          <div class="crypt__actions">
+            <button class="btn btn--primary" type="submit" data-magnetic data-cursor="Send"><span class="btn__fill"></span><span class="btn__label">Versleutel &amp; verstuur</span></button>
+            <button class="btn btn--ghost" type="button" id="copyEmail" data-magnetic><span class="btn__fill"></span><span class="btn__label" id="copyEmailLabel">Kopieer e-mail</span></button>
+          </div>
+        </form>
 
-        <div class="contact__actions reveal">
-          <button class="btn btn--primary" id="copyEmail" data-magnetic>
-            <svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span class="btn__label" id="copyEmailLabel">Kopieer e-mailadres</span>
-          </button>
-          <a class="btn btn--ghost" href="mailto:aryanimanipours@gmail.com" data-magnetic>
-            <span class="btn__label">Mail direct</span>
-          </a>
-        </div>
-
-        <div class="contact__links reveal">
-          <a href="mailto:aryanimanipours@gmail.com" class="contact__link">
-            <span class="contact__link-label">E-mail</span>
-            <span class="contact__link-value">aryanimanipours@gmail.com</span>
-          </a>
-          <a href="https://www.linkedin.com/in/aryan-imanipour-951763213" target="_blank" rel="noopener noreferrer" class="contact__link">
-            <span class="contact__link-label">LinkedIn</span>
-            <span class="contact__link-value">/in/aryan-imanipour</span>
-          </a>
+        <div class="contact__links">
+          <a href="mailto:aryanimanipours@gmail.com" data-cursor="Mail"><span>E-mail</span><b>aryanimanipours@gmail.com</b><i>↗</i></a>
+          <a href="https://www.linkedin.com/in/aryan-imanipour-951763213" target="_blank" rel="noopener noreferrer" data-cursor="Open"><span>LinkedIn</span><b>/in/aryan-imanipour</b><i>↗</i></a>
         </div>
       </div>
 
-      <footer class="footer">
-        <span>NL <span id="clock">--:--</span></span>
-        <span>SYS.VER 2.0.0 · © <span id="year">2026</span> Imanipour</span>
+      <footer class="footer mono">
+        <span>NL <b id="clock">--:--</b></span>
+        <span>uptime <b id="uptime">00:00</b></span>
+        <span>SYS.VER 3.0.0 · © <b id="year">2026</b> Imanipour</span>
+        <span class="footer__hint">druk <kbd>`</kbd> voor terminal · <kbd>⌘K</kbd> voor alles</span>
       </footer>
     </section>
   </main>
 
-  <!-- Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- ======================= OVERLAYS ======================= -->
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="palette__box">
+      <div class="palette__input"><span class="mono">&gt;</span><input id="paletteInput" placeholder="Typ een commando…" spellcheck="false" /></div>
+      <ul class="palette__list" id="paletteList" role="listbox"></ul>
+      <div class="palette__foot mono"><span>↑↓ navigeer</span><span>↵ uitvoeren</span><span>esc sluiten</span></div>
+    </div>
+  </div>
 
-  <script src="script.js" defer></script>
+  <div class="termx" id="termx" role="dialog" aria-modal="true" aria-label="Terminal" hidden>
+    <div class="termx__win">
+      <div class="term-card__bar"><i></i><i></i><i></i><span>root@imanipour.nl: ~ — bash</span><button class="term-card__max" id="termxClose" aria-label="Sluiten">✕</button></div>
+      <div class="term term--big" id="bigTerminal"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <noscript><style>.boot{display:none}body.is-booting{overflow:auto}</style></noscript>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

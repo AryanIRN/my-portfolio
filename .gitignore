@@ -8,3 +8,6 @@ Thumbs.db
 # misc
 *.pem
 .env*
+
+node_modules/
+dist/
