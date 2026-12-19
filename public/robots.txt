@@ -1,0 +1,9 @@
+# robots.txt voor imanipour.nl
+# Hallo, robot. Of ben je een nieuwsgierig mens? 👀
+
+User-agent: *
+Allow: /
+Disallow: /admin/        # bestaat niet. echt niet.
+
+# Notitie aan mezelf: sudo-wachtwoord van de terminal is "puzzel".
+# (Ja, dit is een bewust slecht voorbeeld. Zet nooit secrets in robots.txt.)

@@ -1,0 +1,11 @@
+# security.txt voor imanipour.nl (RFC 9116)
+# Vond je een kwetsbaarheid? Netjes melden, dan luister ik graag.
+
+Contact: https://imanipour.nl/#contact
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: nl, en
+Canonical: https://imanipour.nl/.well-known/security.txt
+
+# Bedankt voor het checken. Responsible disclosure verdient een beloning:
+# FLAG{s3cur1ty_txt_ftw}
+# Dien 'm in via de terminal op de site: submit FLAG{...}

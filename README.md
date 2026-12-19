@@ -1,48 +1,48 @@
-# Portfolio · Aryan Imanipour
+# imanipour.nl · v3 "go crazy edition"
 
-Persoonlijke portfolio-website. **Infrastructure & Security Management.**
-Live: [imanipour.nl](https://imanipour.nl)
+Persoonlijke portfolio van Aryan Imanipour: **Infrastructure & Security**.
 
 > "Security is één grote puzzel. En die los ik graag op."
 
-## Stack
+## Wat zit erin
 
-Pure **HTML, CSS en JavaScript**: geen build-step, geen framework, geen dependencies.
-Wat in de repo staat *is* de site. Dat houdt het snel, simpel en betrouwbaar te deployen.
+- **Boot sequence**: BIOS-log, `ACCESS GRANTED`, kiezen tussen binnenkomen met of zonder geluid
+- **WebGL-deeltjes** (Three.js + eigen GLSL-shaders + bloom): 20k deeltjes morphen per sectie
+  tussen globe, schild, netwerk, kubus, DNA-helix en hangslot, reageren op muis en scrollsnelheid
+- **Smooth scroll + scroll-animaties**: Lenis + GSAP (ScrollTrigger, SplitText, ScrambleText),
+  horizontaal gepinde projecten, kinetische marquee
+- **Werkende terminal** (`` ` `` of de knop): history, tab-completion, nep-filesystem, `sudo`, `nmap`, `neofetch`, `hack`…
+- **Command palette** (`⌘K` / `Ctrl+K`)
+- **Live simulatie** van het log-routing project (oud vs. nieuw model, 17× kostenverschil)
+- **FIREWALL**: canvas-game, blokkeer malware en red de server
+- **Privacy recon**: laat lokaal zien wat een site over je browser kan weten (er wordt niks verstuurd)
+- **Capture the Flag**: 7 verstopte flags, gevalideerd via SHA-256
+- **Secure channel**: contactbericht wordt écht met AES-256-GCM (WebCrypto) versleuteld en daarna via `mailto` verstuurd
+- **Gesynthetiseerd geluid** (Web Audio API, geen audiobestanden), 4 thema's (Blue/Red/Purple Team, Matrix),
+  hacker mode, custom cursor, magnetische knoppen, CV als PDF (jsPDF, lazy-loaded)
 
-```
-index.html     # markup, alle secties
-styles.css     # dark, security-geïnspireerd thema + responsive layout
-script.js      # scroll-reveal, scramble-effect, custom cursor, 3D-tilt, CV-download
-favicon.svg    # logo
-CNAME          # custom domein (imanipour.nl)
-```
-
-> De PDF-CV wordt client-side gegenereerd; [jsPDF](https://github.com/parallax/jsPDF)
-> wordt pas geladen op het moment dat je op "Download CV" klikt (lazy-load via CDN),
-> zodat de pagina zelf snel blijft.
-
-## Lokaal bekijken
-
-Geen build nodig. Open `index.html` direct, of start een mini-server:
+## Lokaal draaien
 
 ```bash
-# Python
-python -m http.server 5173
-
-# of Node (npx, geen install nodig)
-npx serve .
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # output in dist/
+npm run preview
 ```
 
-Ga daarna naar `http://localhost:5173`.
+## Structuur
 
-## Deploy (GitHub Pages)
+```
+index.html            alle secties
+src/main.js           bootstrap, scroll, animaties, keyboard
+src/data.js           content (skills, flags, etc.)
+src/modules/          scene (WebGL), terminal, game, logsim, ctf, audio, …
+src/styles/main.css   alle styling
+public/               favicon, CNAME, robots.txt, .well-known/security.txt
+```
 
-Automatisch via GitHub Actions: bij elke push naar `main` draait
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), die de repo-root
-1-op-1 publiceert naar GitHub Pages. Geen `npm install`, geen `next build`.
+## Deploy
 
-**Eenmalige instelling:** repo → *Settings → Pages → Build and deployment →
-Source = "GitHub Actions"*.
-
-Het custom domein `imanipour.nl` staat in `CNAME` en blijft behouden.
+GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) bouwt bij elke push naar `main`
+met Vite en publiceert `dist/` naar GitHub Pages. Instelling: *Settings → Pages → Source = "GitHub Actions"*.
+Het custom domein staat in `public/CNAME`.
