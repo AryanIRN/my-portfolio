@@ -12,11 +12,21 @@
   <meta property="og:description" content="Security is één grote puzzel. En die los ik graag op." />
   <meta property="og:url" content="https://imanipour.nl" />
   <meta property="og:locale" content="nl_NL" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/main.css" />
+
+  <!-- Geen build-stap: libraries staan gebundeld in /vendor, de rest is native ES modules. -->
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.js", "gsap": "./vendor/gsap.js", "lenis": "./vendor/lenis.js" } }
+  </script>
+  <link rel="modulepreload" href="vendor/three.js" />
+  <link rel="modulepreload" href="vendor/gsap.js" />
+  <link rel="modulepreload" href="vendor/lenis.js" />
+  <link rel="modulepreload" href="src/main.js" />
 </head>
 <body class="is-booting">
 
@@ -485,6 +495,15 @@
   <div class="flash" id="flash" aria-hidden="true"></div>
 
   <noscript><style>.boot{display:none}body.is-booting{overflow:auto}</style></noscript>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="src/main.js"></script>
+  <script>
+    /* Vangnet: als JavaScript om wat voor reden niet start, blijft de site gewoon leesbaar. */
+    setTimeout(function () {
+      if (window.__aiBooted) return;
+      var b = document.getElementById("boot");
+      if (b) b.remove();
+      document.body.classList.remove("is-booting");
+    }, 9000);
+  </script>
 </body>
 </html>

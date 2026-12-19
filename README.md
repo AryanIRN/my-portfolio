@@ -23,26 +23,29 @@ Persoonlijke portfolio van Aryan Imanipour: **Infrastructure & Security**.
 
 ## Lokaal draaien
 
+**Geen build-stap.** De repo-root ís de site: native ES modules + een import map, en de libraries
+(Three.js, GSAP, Lenis, jsPDF) staan al gebundeld in `vendor/`. Start gewoon een mini-server:
+
 ```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # output in dist/
-npm run preview
+python -m http.server 5173     # of: npx serve -l 5173 .
 ```
+
+Library updaten? `npm install && npm run vendor` (bouwt `vendor/` opnieuw, alleen dan heb je Node nodig).
 
 ## Structuur
 
 ```
-index.html            alle secties
+index.html            alle secties + import map
 src/main.js           bootstrap, scroll, animaties, keyboard
 src/data.js           content (skills, flags, etc.)
 src/modules/          scene (WebGL), terminal, game, logsim, ctf, audio, …
 src/styles/main.css   alle styling
-public/               favicon, CNAME, robots.txt, .well-known/security.txt
+vendor/               gebundelde libraries (gegenereerd door `npm run vendor`)
+scripts/              config om vendor/ te genereren
+CNAME, robots.txt, .well-known/security.txt, favicon.svg
 ```
 
 ## Deploy
 
-GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) bouwt bij elke push naar `main`
-met Vite en publiceert `dist/` naar GitHub Pages. Instelling: *Settings → Pages → Source = "GitHub Actions"*.
-Het custom domein staat in `public/CNAME`.
+Werkt met beide GitHub Pages-instellingen: *Deploy from a branch* (main, root) én *GitHub Actions*
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publiceert de repo-root 1-op-1).
